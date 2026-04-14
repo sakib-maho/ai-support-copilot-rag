@@ -2,11 +2,16 @@
 
 from fastapi import FastAPI
 
+from .models import IngestRequest, IngestResponse, QueryRequest, QueryResponse
+from .rag import InMemoryRagStore, build_grounded_answer
+
 app = FastAPI(
     title="AI Support Copilot RAG",
     version="0.1.0",
     description="Backend API scaffold for a support-focused RAG copilot.",
 )
+
+rag_store = InMemoryRagStore()
 
 
 @app.get("/", tags=["meta"])
@@ -17,3 +22,29 @@ def read_root() -> dict[str, str]:
 @app.get("/health", tags=["meta"])
 def health_check() -> dict[str, str]:
     return {"status": "healthy"}
+
+
+@app.post("/v1/ingest", response_model=IngestResponse, tags=["rag"])
+def ingest_documents(payload: IngestRequest) -> IngestResponse:
+    rag_store.ingest(
+        documents=payload.documents,
+        chunk_size=payload.chunk_size,
+        overlap=payload.overlap,
+    )
+    stats = rag_store.stats()
+    return IngestResponse(
+        documents_indexed=stats["documents_indexed"],
+        chunks_indexed=stats["chunks_indexed"],
+    )
+
+
+@app.post("/v1/query", response_model=QueryResponse, tags=["rag"])
+def query_support(payload: QueryRequest) -> QueryResponse:
+    citations = rag_store.query(question=payload.query, top_k=payload.top_k)
+    answer = build_grounded_answer(question=payload.query, citations=citations)
+    return QueryResponse(answer=answer, citations=citations)
+
+
+@app.get("/v1/stats", tags=["rag"])
+def index_stats() -> dict[str, int]:
+    return rag_store.stats()
