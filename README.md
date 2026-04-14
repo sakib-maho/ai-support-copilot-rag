@@ -1,15 +1,20 @@
 # AI Support Copilot RAG
 
+<!-- BrandCloud:readme-standard -->
+[![Maintained](https://img.shields.io/badge/Maintained-yes-brightgreen.svg)](#)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![CI](https://github.com/sakib-maho/ai-support-copilot-rag/actions/workflows/ci.yml/badge.svg)](https://github.com/sakib-maho/ai-support-copilot-rag/actions/workflows/ci.yml)
+
 Production-style backend project for an internal support copilot built with retrieval-augmented generation (RAG) principles.
 
-## Phase
-
-Current capabilities:
+## Features
 
 - document ingestion with configurable chunking
 - lexical retrieval across indexed support chunks
 - grounded answer response with chunk citations
 - API stats endpoint for indexed document/chunk counts
+- automated API tests and retrieval evaluation script
+- Dockerized runtime and GitHub Actions CI
 
 ## Quick Start
 
@@ -21,6 +26,13 @@ uvicorn copilot_rag.main:app --reload
 ```
 
 Open: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
+
+## Docker
+
+```bash
+docker build -t ai-support-copilot-rag .
+docker run --rm -p 8000:8000 ai-support-copilot-rag
+```
 
 ## API Example
 
@@ -61,6 +73,14 @@ Run retrieval evaluation:
 ```bash
 python scripts/evaluate_retrieval.py
 ```
+
+## Architecture (Current)
+
+- **API Layer:** FastAPI endpoints (`/v1/ingest`, `/v1/query`, `/v1/stats`)
+- **Index Layer:** in-memory chunk store with bag-of-words vectors
+- **Retrieval Layer:** cosine similarity ranking for top-k chunks
+- **Answer Layer:** deterministic grounded response with citations
+- **Quality Layer:** `pytest` API tests + retrieval benchmark script
 
 ## License
 
