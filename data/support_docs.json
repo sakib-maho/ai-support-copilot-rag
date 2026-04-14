@@ -1,0 +1,17 @@
+[
+  {
+    "doc_id": "reset-password",
+    "title": "Password Reset Guide",
+    "content": "Users can reset passwords from account settings. The reset email link is valid for 30 minutes."
+  },
+  {
+    "doc_id": "refund-policy",
+    "title": "Refund Policy",
+    "content": "Customers may request refunds within 14 days of purchase. Approved refunds are processed in 2 business days."
+  },
+  {
+    "doc_id": "api-rate-limits",
+    "title": "API Rate Limits",
+    "content": "Standard API plans allow 120 requests per minute. Enterprise plans can request custom limits."
+  }
+]

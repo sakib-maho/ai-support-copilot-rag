@@ -1,0 +1,14 @@
+[
+  {
+    "question": "How long is the password reset link valid?",
+    "expected_doc_id": "reset-password"
+  },
+  {
+    "question": "Within how many days can customers ask for a refund?",
+    "expected_doc_id": "refund-policy"
+  },
+  {
+    "question": "What is the default API rate limit per minute?",
+    "expected_doc_id": "api-rate-limits"
+  }
+]

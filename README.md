@@ -48,6 +48,20 @@ curl -X POST "http://127.0.0.1:8000/v1/query" \
   -d '{"query": "How long is the password reset link valid?"}'
 ```
 
+## Quality Checks
+
+Run API tests:
+
+```bash
+pytest -q
+```
+
+Run retrieval evaluation:
+
+```bash
+python scripts/evaluate_retrieval.py
+```
+
 ## License
 
 MIT License.

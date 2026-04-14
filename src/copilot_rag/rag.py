@@ -102,6 +102,11 @@ class InMemoryRagStore:
     def stats(self) -> dict[str, int]:
         return {"documents_indexed": self._doc_count, "chunks_indexed": len(self._chunks)}
 
+    def clear(self) -> None:
+        """Clear indexed documents and chunks."""
+        self._chunks.clear()
+        self._doc_count = 0
+
 
 def build_grounded_answer(question: str, citations: list[Citation]) -> str:
     """Compose a deterministic grounded answer from retrieved chunks."""
