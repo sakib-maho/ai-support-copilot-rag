@@ -67,16 +67,38 @@ class InMemoryRagStore:
         self._doc_count += len(documents)
         return len(new_chunks)
 
+    def _bm25_score(self, query_tokens: list[str], chunk: IndexedChunk, avgdl: float) -> float:
+        """Okapi BM25-inspired lexical score (k1=1.5, b=0.75)."""
+        from math import log
+
+        k1 = 1.5
+        b = 0.75
+        dl = sum(chunk.vector.values()) or 1.0
+        score = 0.0
+        doc_count = max(1, len(self._chunks))
+        for token in set(query_tokens):
+            df = sum(1 for item in self._chunks if item.vector.get(token, 0) > 0) or 1
+            idf = log(1 + (doc_count - df + 0.5) / (df + 0.5))
+            tf = chunk.vector.get(token, 0)
+            denom = tf + k1 * (1 - b + b * dl / avgdl)
+            score += idf * ((tf * (k1 + 1)) / (denom or 1.0))
+        return score
+
     def query(self, question: str, top_k: int) -> list[Citation]:
-        q_vec = Counter(tokenize(question))
-        q_norm = sqrt(sum(value * value for value in q_vec.values())) or 1.0
+        query_tokens = tokenize(question)
+        if not query_tokens or not self._chunks:
+            return []
+
+        avgdl = sum(sum(chunk.vector.values()) for chunk in self._chunks) / len(self._chunks)
         scored: list[tuple[float, IndexedChunk]] = []
 
         for chunk in self._chunks:
-            dot = 0.0
-            for token, value in q_vec.items():
-                dot += value * chunk.vector.get(token, 0)
-            score = dot / (q_norm * chunk.norm)
+            bm25 = self._bm25_score(query_tokens, chunk, avgdl=avgdl)
+            q_vec = Counter(query_tokens)
+            q_norm = sqrt(sum(value * value for value in q_vec.values())) or 1.0
+            dot = sum(value * chunk.vector.get(token, 0) for token, value in q_vec.items())
+            cosine = dot / (q_norm * chunk.norm)
+            score = bm25 + 0.15 * cosine
             if score > 0:
                 scored.append((score, chunk))
 

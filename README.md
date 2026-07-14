@@ -5,9 +5,12 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![CI](https://github.com/sakib-maho/ai-support-copilot-rag/actions/workflows/ci.yml/badge.svg)](https://github.com/sakib-maho/ai-support-copilot-rag/actions/workflows/ci.yml)
 
-Production-style backend project for an internal support copilot built with retrieval-augmented generation (RAG) principles.
+Demo backend project for an internal support copilot built with retrieval-augmented generation (RAG) principles.
 
 ## Features
+
+- BM25 + cosine hybrid lexical retrieval
+- JSON persistence for ingested documents
 
 - document ingestion with configurable chunking
 - lexical retrieval across indexed support chunks

@@ -1,17 +1,23 @@
 """FastAPI app entrypoint for AI Support Copilot RAG."""
 
+from pathlib import Path
+
 from fastapi import FastAPI
 
-from .models import IngestRequest, IngestResponse, QueryRequest, QueryResponse
+from .models import IngestRequest, IngestResponse, QueryRequest, QueryResponse, SupportDocument
+from .persist import bootstrap_store, load_documents, save_documents
 from .rag import InMemoryRagStore, build_grounded_answer
+
+DATA_PATH = Path(__file__).resolve().parents[2] / "data" / "documents.json"
 
 app = FastAPI(
     title="AI Support Copilot RAG",
-    version="0.1.0",
-    description="Backend API scaffold for a support-focused RAG copilot.",
+    version="0.2.0",
+    description="Support-focused RAG API with BM25 retrieval, citations, and JSON persistence.",
 )
 
 rag_store = InMemoryRagStore()
+bootstrap_store(rag_store, DATA_PATH)
 
 
 @app.get("/", tags=["meta"])
@@ -31,6 +37,12 @@ def ingest_documents(payload: IngestRequest) -> IngestResponse:
         chunk_size=payload.chunk_size,
         overlap=payload.overlap,
     )
+    existing = {doc.doc_id: doc for doc in load_documents(DATA_PATH)}
+    for doc in payload.documents:
+        existing[doc.doc_id] = SupportDocument(
+            doc_id=doc.doc_id, title=doc.title, content=doc.content
+        )
+    save_documents(DATA_PATH, list(existing.values()))
     stats = rag_store.stats()
     return IngestResponse(
         documents_indexed=stats["documents_indexed"],
@@ -45,6 +57,6 @@ def query_support(payload: QueryRequest) -> QueryResponse:
     return QueryResponse(answer=answer, citations=citations)
 
 
-@app.get("/v1/stats", tags=["rag"])
+@app.get("/v1/stats", tags=["meta"])
 def index_stats() -> dict[str, int]:
     return rag_store.stats()
