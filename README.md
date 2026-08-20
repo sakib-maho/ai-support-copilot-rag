@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![CI](https://github.com/sakib-maho/ai-support-copilot-rag/actions/workflows/ci.yml/badge.svg)](https://github.com/sakib-maho/ai-support-copilot-rag/actions/workflows/ci.yml)
 
-Demo backend project for an internal support copilot built with retrieval-augmented generation (RAG) principles.
+Backend project for an internal support copilot built with retrieval-augmented generation (RAG) principles.
 
 ## Features
 
